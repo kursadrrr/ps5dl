@@ -1,0 +1,27 @@
+# Build outputs
+ps5dl.elf
+ps5dl_host
+*.o
+*.a
+*.elf
+*.bin
+
+# Generated embedded asset headers
+include/assets_index_html.h
+include/assets_cacert_pem.h
+
+# Local SDK / dependency workdirs
+sdk/
+deps/
+build/
+dist/
+SHA256SUMS.txt
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

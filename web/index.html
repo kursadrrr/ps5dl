@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS5DL — PS5 Hızlı İndirme Yöneticisi</title>
+<style>
+:root{
+  --bg:#070b14;
+  --card:#0e1525;
+  --card2:#131c31;
+  --line:#1f2d47;
+  --text:#eaf2ff;
+  --muted:#8da0be;
+  --blue:#3b82f6;
+  --cyan:#22d3ee;
+  --green:#10b981;
+  --amber:#f59e0b;
+  --red:#ef4444;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 15% -10%,rgba(59,130,246,.16),transparent 60%),
+             radial-gradient(900px 500px at 90% -15%,rgba(34,211,238,.12),transparent 55%),
+             var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:20px 16px 48px;
+}
+.wrap{max-width:1020px;margin:0 auto}
+header{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+  padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:17px;color:#04101f;letter-spacing:-.5px;
+  box-shadow:0 8px 24px rgba(59,130,246,.32);
+}
+.brand h1{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.brand .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.top-stats{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pill{
+  background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:7px 13px;font-size:12.5px;color:var(--text);display:flex;align-items:center;gap:7px;
+  font-variant-numeric:tabular-nums;
+}
+.pill a{color:var(--cyan);text-decoration:none;font-weight:600}
+.pill a:hover{text-decoration:underline}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot.off{background:var(--red);box-shadow:0 0 8px var(--red)}
+
+.storage-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:18px}
+.st-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.st-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;gap:8px}
+.st-top b{font-weight:600}
+.st-top span{color:var(--muted);font-variant-numeric:tabular-nums}
+.bar{height:7px;border-radius:999px;background:#0a101d;overflow:hidden;border:1px solid rgba(255,255,255,.04)}
+.bar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .35s}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-bottom:18px;
+}
+.card-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+textarea,input,select{
+  width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);font-size:14px;padding:11px 13px;outline:none;font-family:inherit;
+  transition:border-color .15s,box-shadow .15s;
+}
+textarea:focus,input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+textarea#urls{min-height:82px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.45}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+label.fld{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+button{
+  border:0;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  transition:transform .08s,opacity .15s,background .15s;font-family:inherit;
+}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:linear-gradient(135deg,var(--blue),#2563eb);color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.32)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-sec{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn-sec:hover{background:#19253f}
+.btn-amber{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.32)}
+.btn-green{background:rgba(16,185,129,.16);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.btn-red{background:rgba(239,68,68,.14);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:8px}
+
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+summary{font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+summary:hover{color:var(--text)}
+.chk-row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
+.chk-row input{width:auto}
+
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{
+  background:var(--card);border:1px solid var(--line);color:var(--muted);
+  padding:8px 15px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;
+}
+.tab.active{background:rgba(59,130,246,.16);border-color:var(--blue);color:var(--text)}
+
+.job{
+  background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;margin-bottom:11px;
+}
+.job-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px}
+.job-name{font-weight:700;font-size:14.5px;word-break:break-all}
+.job-meta{font-size:12px;color:var(--muted);margin-top:3px;word-break:break-all}
+.badge{
+  font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;
+}
+.b-downloading{background:rgba(59,130,246,.18);color:#60a5fa;border:1px solid rgba(59,130,246,.38)}
+.b-probing,.b-queued{background:rgba(148,163,184,.15);color:#cbd5e1;border:1px solid rgba(148,163,184,.3)}
+.b-paused{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.32)}
+.b-completed{background:rgba(16,185,129,.16);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.b-failed,.b-cancelled{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+
+.job-stats{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:10px 0 6px;
+  font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+}
+.job-stats b{color:var(--text)}
+.seg-row{display:flex;gap:3px;margin-top:6px;height:6px}
+.seg{flex:1;background:#090f1c;border-radius:3px;overflow:hidden}
+.seg > i{display:block;height:100%;background:var(--cyan);transition:width .3s}
+.seg.done > i{background:var(--green)}
+.job-err{margin-top:8px;font-size:12.5px;color:#fca5a5;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);padding:7px 10px;border-radius:8px}
+.job-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+
+.empty{text-align:center;color:var(--muted);padding:32px 12px;font-size:13.5px}
+.file-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;
+}
+.file-row:last-child{border-bottom:0}
+.file-name{word-break:break-all;font-weight:500}
+.file-size{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.log-box{
+  background:#05080f;border:1px solid var(--line);border-radius:10px;padding:12px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;
+  color:#a8bddc;max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-word;
+}
+.toast{
+  position:fixed;right:18px;bottom:18px;background:#101b30;border:1px solid var(--blue);
+  color:var(--text);padding:11px 16px;border-radius:11px;font-size:13px;font-weight:500;
+  box-shadow:0 12px 32px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);
+  transition:opacity .2s,transform .2s;pointer-events:none;z-index:99;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">DL</div>
+      <div>
+        <h1>PS5DL <span style="font-size:12px;font-weight:500;color:var(--muted)" id="ver">v1.0.0</span></h1>
+        <div class="sub" id="ip-sub">PS5 Doğrudan Çoklu-Bağlantı İndirme Yöneticisi</div>
+      </div>
+    </div>
+    <div class="top-stats">
+      <div class="pill"><span class="dot" id="conn-dot"></span><span id="conn-txt">Bağlı</span></div>
+      <div class="pill">Hız: <b id="tot-spd">0 B/s</b></div>
+      <div class="pill" id="quick-links"></div>
+    </div>
+  </header>
+
+  <div class="storage-row" id="storage-row"></div>
+  <div id="pkg-banner" class="card" style="display:none;border-color:rgba(34,211,238,.45)"></div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Yeni İndirme Ekle (URL Yapıştır)</span>
+      <button class="btn-sec btn-sm" type="button" onclick="pasteClip()">Panodan Yapıştır</button>
+    </div>
+    <textarea id="urls" placeholder="https://... (Birden fazla linki alt alta yapıştırabilirsin)"></textarea>
+    <div class="grid">
+      <label class="fld">
+        Hedef Klasör
+        <select id="dest-sel" onchange="syncDest()">
+          <option value="/data/homebrew">/data/homebrew (Varsayılan)</option>
+          <option value="/mnt/usb0">/mnt/usb0 (USB 0)</option>
+          <option value="/mnt/usb1">/mnt/usb1 (USB 1)</option>
+          <option value="/mnt/ext0">/mnt/ext0 (M.2 / Harici)</option>
+          <option value="custom">Özel klasör...</option>
+        </select>
+      </label>
+      <label class="fld" id="custom-dest-wrap" style="display:none">
+        Özel Yol
+        <input id="custom-dest" placeholder="/data/homebrew">
+      </label>
+      <label class="fld">
+        Paralel Bağlantı
+        <select id="conns">
+          <option value="1">1 (Tek bağlantı)</option>
+          <option value="4">4 bağlantı</option>
+          <option value="8" selected>8 bağlantı (Önerilen)</option>
+          <option value="12">12 bağlantı</option>
+          <option value="16">16 bağlantı (Maks)</option>
+        </select>
+      </label>
+      <label class="fld">
+        Özel Dosya Adı (Opsiyonel)
+        <input id="fname" placeholder="Otomatik algılanır">
+      </label>
+    </div>
+
+    <details>
+      <summary>Gelişmiş Ayarlar (Özel Header / Cookie / Referer / SSL)</summary>
+      <div style="margin-top:10px">
+        <label class="fld">
+          Özel HTTP Başlıkları (her satıra bir başlık, ör. Cookie: ... veya Referer: ...)
+          <textarea id="headers" style="min-height:58px;font-family:monospace;font-size:12px" placeholder="Referer: https://example.com/&#10;Cookie: session=..."></textarea>
+        </label>
+        <label class="chk-row">
+          <input type="checkbox" id="skip-ssl">
+          <span>SSL sertifika doğrulamasını atla (sadece sertifika hatası veren yerel/özel sunucular için)</span>
+        </label>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button class="btn-primary" type="button" id="add-btn" onclick="addDownloads()">İndirmeyi Başlat</button>
+      <button class="btn-sec" type="button" onclick="clearForm()">Temizle</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="t-jobs" onclick="setTab('jobs')">İndirmeler (<span id="cnt-jobs">0</span>)</button>
+    <button class="tab" id="t-files" onclick="setTab('files')">PS5 Dosyaları</button>
+    <button class="tab" id="t-logs" onclick="setTab('logs')">Loglar</button>
+  </div>
+
+  <div id="pane-jobs" class="card">
+    <div class="card-title">
+      <span>İndirme Kuyruğu</span>
+      <button class="btn-sec btn-sm" onclick="apiPost('/api/clear_done',{}).then(refresh)">Bitenleri Temizle</button>
+    </div>
+    <div id="jobs-list"><div class="empty">Henüz indirme yok. Yukarıya bir URL yapıştırıp başlatabilirsin.</div></div>
+  </div>
+
+  <div id="pane-files" class="card" style="display:none">
+    <div class="card-title">
+      <span>PS5 Dosyaları</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="files-dir" style="width:auto;padding:6px 10px;font-size:12.5px" onchange="loadFiles()">
+          <option value="/data/homebrew">/data/homebrew</option>
+          <option value="/mnt/usb0">/mnt/usb0</option>
+          <option value="/mnt/usb1">/mnt/usb1</option>
+          <option value="/mnt/ext0">/mnt/ext0</option>
+        </select>
+        <button class="btn-sec btn-sm" onclick="loadFiles()">Yenile</button>
+      </div>
+    </div>
+    <div id="files-list"><div class="empty">Yükleniyor...</div></div>
+  </div>
+
+  <div id="pane-logs" class="card" style="display:none">
+    <div class="card-title">
+      <span>Canlı Loglar</span>
+      <button class="btn-sec btn-sm" onclick="loadLogs()">Yenile</button>
+    </div>
+    <div class="log-box" id="log-box">Yükleniyor...</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let curTab = 'jobs';
+let defaultDest = '/data/homebrew';
+let initDone = false;
+
+function fmtBytes(b){
+  if(b == null || b < 0) return 'Bilinmiyor';
+  const u=['B','KB','MB','GB','TB'];
+  let i=0, v=Number(b);
+  while(v>=1024 && i<u.length-1){v/=1024;i++}
+  return (i===0 ? v.toFixed(0) : v.toFixed(2))+' '+u[i];
+}
+function fmtEta(s){
+  if(s == null || s < 0) return '--';
+  if(s < 60) return s+' sn';
+  const m=Math.floor(s/60), r=s%60;
+  if(m < 60) return m+' dk '+r+' sn';
+  const h=Math.floor(m/60), rm=m%60;
+  return h+' sa '+rm+' dk';
+}
+function esc(s){
+  return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'), 2800);
+}
+function stateLabel(st){
+  return {
+    queued:'Sırada', probing:'Bağlanıyor', downloading:'İndiriliyor',
+    paused:'Duraklatıldı', completed:'Tamamlandı', failed:'Hata', cancelled:'İptal'
+  }[st] || st;
+}
+function syncDest(){
+  const sel=document.getElementById('dest-sel').value;
+  document.getElementById('custom-dest-wrap').style.display = sel==='custom' ? 'flex' : 'none';
+}
+function getDest(){
+  const sel=document.getElementById('dest-sel').value;
+  if(sel==='custom') return document.getElementById('custom-dest').value.trim() || defaultDest;
+  return sel;
+}
+async function pasteClip(){
+  try{
+    const txt = await navigator.clipboard.readText();
+    if(txt){
+      const el=document.getElementById('urls');
+      el.value = el.value.trim() ? (el.value.trim() + '\n' + txt.trim()) : txt.trim();
+      toast('Panodan yapıştırıldı');
+    }
+  }catch(e){
+    toast('Tarayıcı pano izni vermedi — kutuya manuel yapıştır');
+  }
+}
+function clearForm(){
+  document.getElementById('urls').value='';
+  document.getElementById('fname').value='';
+  document.getElementById('headers').value='';
+}
+async function apiPost(path, body){
+  const r = await fetch(path, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  return r.json();
+}
+async function addDownloads(){
+  const raw = document.getElementById('urls').value;
+  const lines = raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){ toast('En az bir URL yapıştır'); return; }
+  const btn = document.getElementById('add-btn');
+  btn.disabled = true;
+  const dest = getDest();
+  const conns = parseInt(document.getElementById('conns').value, 10) || 8;
+  const fname = lines.length === 1 ? document.getElementById('fname').value.trim() : '';
+  const headers = document.getElementById('headers').value.trim();
+  const skip_ssl = document.getElementById('skip-ssl').checked;
+
+  let okCount = 0, lastErr = '';
+  for(const url of lines){
+    try{
+      const res = await apiPost('/api/add', {url, dest_dir:dest, filename:fname, connections:conns, headers, skip_ssl});
+      if(res.ok) okCount++; else lastErr = res.error || 'Hata';
+    }catch(e){ lastErr = e.message; }
+  }
+  btn.disabled = false;
+  if(okCount > 0){
+    document.getElementById('urls').value = '';
+    document.getElementById('fname').value = '';
+    toast(okCount + ' indirme kuyruğa eklendi');
+    refresh();
+  }else{
+    toast('Hata: ' + lastErr);
+  }
+}
+function setTab(t){
+  curTab = t;
+  ['jobs','files','logs'].forEach(k=>{
+    document.getElementById('t-'+k).classList.toggle('active', k===t);
+    document.getElementById('pane-'+k).style.display = k===t ? 'block' : 'none';
+  });
+  if(t==='files') loadFiles();
+  if(t==='logs') loadLogs();
+}
+function renderStorage(list){
+  const el = document.getElementById('storage-row');
+  if(!list || !list.length){ el.innerHTML=''; return; }
+  el.innerHTML = list.map(s=>{
+    const used = Math.max(0, s.total - s.free);
+    const pct = s.total > 0 ? Math.min(100, (used*100/s.total)).toFixed(1) : 0;
+    return `<div class="st-card">
+      <div class="st-top"><b>${esc(s.label)}</b><span>${fmtBytes(s.free)} boş / ${fmtBytes(s.total)}</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>`;
+  }).join('');
+}
+function renderJobs(jobs){
+  document.getElementById('cnt-jobs').textContent = jobs.length;
+  const el = document.getElementById('jobs-list');
+  if(!jobs.length){
+    el.innerHTML = '<div class="empty">Henüz indirme yok. Yukarıya bir URL yapıştırıp başlatabilirsin.</div>';
+    return;
+  }
+  el.innerHTML = jobs.map(j=>{
+    const chunksHtml = (j.chunks && j.chunks.length > 1)
+      ? `<div class="seg-row" title="Parça bazlı ilerleme">${j.chunks.map(c=>`<div class="seg ${c.d?'done':''}"><i style="width:${c.p}%"></i></div>`).join('')}</div>`
+      : '';
+    let btns = '';
+    if(j.state==='downloading' || j.state==='probing' || j.state==='queued'){
+      btns += `<button class="btn-amber btn-sm" onclick="apiPost('/api/pause',{id:${j.id}}).then(refresh)">Duraklat</button>`;
+      btns += `<button class="btn-red btn-sm" onclick="if(confirm('İptal edilip yarım dosya silinsin mi?'))apiPost('/api/cancel',{id:${j.id},delete_files:true}).then(refresh)">İptal Et</button>`;
+    } else if(j.state==='paused' || j.state==='failed' || j.state==='cancelled'){
+      btns += `<button class="btn-green btn-sm" onclick="apiPost('/api/resume',{id:${j.id}}).then(refresh)">${j.state==='paused'?'Devam Et':'Tekrar Dene'}</button>`;
+      btns += `<button class="btn-red btn-sm" onclick="apiPost('/api/cancel',{id:${j.id},delete_files:true}).then(()=>apiPost('/api/remove',{id:${j.id}})).then(refresh)">Sil</button>`;
+    } else {
+      if(j.state==='completed' && /\.pkg$/i.test(j.filename)){
+        const fp = j.dest_dir.replace(/\/+$/,'') + '/' + j.filename;
+        btns += `<button class="btn-green btn-sm" onclick="installPkg('${esc(fp)}','${esc(j.filename)}')">PS5'e Kur (.pkg)</button>`;
+      }
+      btns += `<button class="btn-sec btn-sm" onclick="apiPost('/api/remove',{id:${j.id}}).then(refresh)">Listeden Kaldır</button>`;
+    }
+    const spd = j.state==='downloading' ? `<b>${fmtBytes(j.speed_bps)}/s</b> · Kalan: <b>${fmtEta(j.eta_sec)}</b> · ${j.active_workers}/${j.conns} bağl.` : (j.state==='completed' ? 'Tamamlandı' : '');
+    const err = j.error ? `<div class="job-err">${esc(j.error)}</div>` : '';
+    return `<div class="job">
+      <div class="job-top">
+        <div>
+          <div class="job-name">${esc(j.filename)}</div>
+          <div class="job-meta">${esc(j.dest_dir)} · ${j.accept_ranges ? 'Range/Devam destekli' : 'Tek akış'}</div>
+        </div>
+        <span class="badge b-${esc(j.state)}">${stateLabel(j.state)}</span>
+      </div>
+      <div class="job-stats">
+        <span><b>${j.percent.toFixed(1)}%</b> (${fmtBytes(j.downloaded)} / ${j.total_size>0?fmtBytes(j.total_size):'?'})</span>
+        <span>${spd}</span>
+      </div>
+      <div class="bar"><i style="width:${j.percent.toFixed(2)}%"></i></div>
+      ${chunksHtml}
+      ${err}
+      <div class="job-btns">${btns}</div>
+    </div>`;
+  }).join('');
+}
+async function refresh(){
+  try{
+    const r = await fetch('/api/status');
+    const d = await r.json();
+    document.getElementById('conn-dot').classList.remove('off');
+    document.getElementById('conn-txt').textContent = 'Bağlı (' + d.ip + ')';
+    document.getElementById('ver').textContent = 'v' + d.version;
+    document.getElementById('tot-spd').textContent = fmtBytes(d.total_speed_bps) + '/s';
+    document.getElementById('ip-sub').textContent = 'PS5: http://' + d.ip + ':' + d.port + ' · Doğrudan PS5 hattından indirir';
+    document.getElementById('quick-links').innerHTML =
+      `<a href="http://${esc(d.ip)}:10101/" target="_blank">ShadowMount+</a> · <a href="http://${esc(d.ip)}:8084/" target="_blank">Payload Mgr</a>`;
+
+    if(!initDone && d.default_dest){
+      initDone = true;
+      defaultDest = d.default_dest;
+      const ds = document.getElementById('dest-sel');
+      if(![...ds.options].some(o=>o.value===defaultDest)){
+        const o = new Option(defaultDest + ' (Varsayılan)', defaultDest, true, true);
+        ds.add(o, 0);
+        const fs = document.getElementById('files-dir');
+        fs.add(new Option(defaultDest, defaultDest, true, true), 0);
+      }
+    }
+    renderStorage(d.storage);
+    renderPkgBanner(d.pkg_install);
+    renderJobs(d.jobs || []);
+  }catch(e){
+    document.getElementById('conn-dot').classList.add('off');
+    document.getElementById('conn-txt').textContent = 'Bağlantı kesildi';
+  }
+}
+function renderPkgBanner(p){
+  const el = document.getElementById('pkg-banner');
+  if(!p || p.state === 'idle'){ el.style.display='none'; el.innerHTML=''; return; }
+  el.style.display='block';
+  const badgeCls = p.state==='completed' ? 'b-completed' : (p.state==='failed' ? 'b-failed' : 'b-downloading');
+  const lbl = {starting:'Başlatılıyor',installing:'PS5 Kuruyor',completed:'Kuruldu',submitted:'PS5 Bildirimlere Aktarıldı',failed:'Kurulum Hatası'}[p.state] || p.state;
+  const closeBtn = !p.active ? `<button class="btn-sec btn-sm" onclick="apiPost('/api/install_pkg_clear',{}).then(refresh)">Kapat</button>` : '';
+  const errHtml = p.error ? `<div class="job-err">${esc(p.error)}</div>` : '';
+  const pct = (p.percent || 0).toFixed(1);
+  el.innerHTML = `<div class="job-top">
+    <div>
+      <div class="job-name">PKG Kurulumu: ${esc(p.filename)}</div>
+      <div class="job-meta">${p.content_id ? esc(p.content_id) + ' · ' : ''}${esc(p.status_text || '')}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="badge ${badgeCls}">${lbl}</span>
+      ${closeBtn}
+    </div>
+  </div>
+  <div class="job-stats">
+    <span><b>${pct}%</b> (${fmtBytes(p.copied)} / ${fmtBytes(p.total)})</span>
+    <span>PS5 Sistem Yükleyicisi (SceAppInstUtil)</span>
+  </div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  ${errHtml}`;
+}
+async function installPkg(path, name){
+  if(!confirm(name + ' PS5 sistem yükleyicisiyle kurulsun mu?')) return;
+  try{
+    const res = await apiPost('/api/install_pkg', {path});
+    if(res.ok){ toast('Kurulum başlatıldı: ' + name); refresh(); }
+    else toast('Hata: ' + (res.error || 'kurulum başlatılamadı'));
+  }catch(e){ toast('İstek hatası: ' + e.message); }
+}
+async function loadFiles(){
+  const dir = document.getElementById('files-dir').value;
+  const el = document.getElementById('files-list');
+  try{
+    const r = await fetch('/api/files?dir=' + encodeURIComponent(dir));
+    const d = await r.json();
+    if(!d.files || !d.files.length){ el.innerHTML='<div class="empty">Bu klasörde dosya yok.</div>'; return; }
+    d.files.sort((a,b)=>b.size - a.size);
+    el.innerHTML = d.files.map(f=>`<div class="file-row">
+      <div class="file-name">${f.is_dir?'[Klasör] ':''}${esc(f.name)}</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="file-size">${f.is_dir ? '' : fmtBytes(f.size)}</span>
+        ${(!f.is_dir && /\.pkg$/i.test(f.name)) ? `<button class="btn-green btn-sm" onclick="installPkg('${esc(f.path)}','${esc(f.name)}')">Kur</button>` : ''}
+        ${f.is_dir ? '' : `<button class="btn-red btn-sm" onclick="delFile('${esc(f.path)}','${esc(f.name)}')">Sil</button>`}
+      </div>
+    </div>`).join('');
+  }catch(e){
+    el.innerHTML='<div class="empty">Dosyalar alınamadı.</div>';
+  }
+}
+async function delFile(path, name){
+  if(!confirm(name + ' kalıcı olarak silinsin mi?')) return;
+  const res = await apiPost('/api/files/delete', {path});
+  if(res.ok){ toast('Silindi: ' + name); loadFiles(); refresh(); }
+  else toast('Hata: ' + (res.error || 'silinemedi'));
+}
+async function loadLogs(){
+  try{
+    const r = await fetch('/api/logs');
+    const d = await r.json();
+    const el = document.getElementById('log-box');
+    el.textContent = (d.logs && d.logs.length) ? d.logs.join('\n') : 'Henüz log yok.';
+    el.scrollTop = el.scrollHeight;
+  }catch(e){}
+}
+refresh();
+setInterval(()=>{
+  refresh();
+  if(curTab==='logs') loadLogs();
+}, 1200);
+</script>
+</body>
+</html>
