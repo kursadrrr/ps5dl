@@ -47,12 +47,13 @@ jobs:
 
       - name: Build ps5dl.elf
         run: |
+          LLVM_CFG="$(command -v llvm-config-18)"
           if [ "${{ steps.cache-deps.outputs.cache-hit }}" = "true" ] && [ -f ".deps/sdk/ps5-payload-sdk/target/lib/libcurl.a" ]; then
             make clean
-            make PS5_PAYLOAD_SDK="$PWD/.deps/sdk/ps5-payload-sdk" LLVM_CONFIG=llvm-config-18 ps5
+            make PS5_PAYLOAD_SDK="$PWD/.deps/sdk/ps5-payload-sdk" LLVM_CONFIG="$LLVM_CFG" ps5
           else
             chmod +x scripts/build_deps.sh
-            LLVM_CONFIG=llvm-config-18 ./scripts/build_deps.sh
+            LLVM_CONFIG="$LLVM_CFG" ./scripts/build_deps.sh
           fi
           sha256sum ps5dl.elf > SHA256SUMS.txt
           cat SHA256SUMS.txt

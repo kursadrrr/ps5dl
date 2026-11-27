@@ -4,7 +4,8 @@ SDK := $(PS5_PAYLOAD_SDK)
 TARGET := $(SDK)/target
 LLVM_CONFIG ?= $(shell \
 	for c in /opt/homebrew/opt/llvm@18/bin/llvm-config /usr/local/opt/llvm@18/bin/llvm-config llvm-config-18 llvm-config; do \
-		if command -v "$$c" >/dev/null 2>&1; then echo "$$c"; break; fi; \
+		p=$$(command -v "$$c" 2>/dev/null); \
+		if [ -n "$$p" ]; then echo "$$p"; break; fi; \
 	done)
 HOST_CC ?= cc
 

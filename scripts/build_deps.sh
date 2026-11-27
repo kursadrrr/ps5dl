@@ -19,8 +19,10 @@ SDK_VERSION="${SDK_VERSION:-v0.50}"
 MBEDTLS_VERSION="${MBEDTLS_VERSION:-3.6.0}"
 CURL_VERSION="${CURL_VERSION:-8.18.0}"
 
-# Detect llvm-config (prefer LLVM 18)
-if [[ -z "${LLVM_CONFIG:-}" ]]; then
+# Detect llvm-config (prefer LLVM 18) and ensure an absolute path for prospero-llvm-config
+if [[ -n "${LLVM_CONFIG:-}" ]]; then
+    LLVM_CONFIG="$(command -v "$LLVM_CONFIG" || true)"
+else
     for cand in \
         /opt/homebrew/opt/llvm@18/bin/llvm-config \
         /usr/local/opt/llvm@18/bin/llvm-config \
