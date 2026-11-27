@@ -13,6 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,11 +26,17 @@ jobs:
             build-essential make python3 curl unzip bzip2 xz-utils \
             libcurl4-openssl-dev
 
-      - name: Build host binary (smoke compile)
+      - name: Build host binary (smoke test)
         run: |
           make HOST_CC=clang-18 host
-          ./ps5dl_host --help >/dev/null 2>&1 || true
-          rm -f ps5dl_host
+          mkdir -p /tmp/ps5dl-ci/data /tmp/ps5dl-ci/dl
+          ./ps5dl_host /tmp/ps5dl-ci/data /tmp/ps5dl-ci/dl 28799 >/tmp/ps5dl-ci/out.log 2>&1 &
+          HPID=$!
+          sleep 1
+          curl -fsS http://127.0.0.1:28799/api/status | grep -q '"version"'
+          curl -fsS -X POST http://127.0.0.1:28799/api/shutdown
+          wait "$HPID"
+          rm -rf /tmp/ps5dl-ci ps5dl_host
 
       - name: Cache PS5 SDK & static deps
         id: cache-deps
